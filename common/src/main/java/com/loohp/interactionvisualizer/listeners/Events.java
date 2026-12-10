@@ -21,7 +21,7 @@
 package com.loohp.interactionvisualizer.listeners;
 
 import com.loohp.interactionvisualizer.InteractionVisualizer;
-import org.bukkit.Bukkit;
+import com.loohp.interactionvisualizer.utils.ServerConfigUtils;
 import org.bukkit.World;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -33,9 +33,7 @@ public class Events implements Listener {
     @EventHandler
     public void onWorldLoad(WorldLoadEvent event) {
         World world = event.getWorld();
-        int defaultRange = Bukkit.spigot().getConfig().getInt("world-settings.default.entity-tracking-range.players", 64);
-        int range = Bukkit.spigot().getConfig().getInt("world-settings." + world.getName() + ".entity-tracking-range.players", defaultRange);
-        InteractionVisualizer.playerTrackingRange.put(world, range);
+        InteractionVisualizer.playerTrackingRange.put(world, ServerConfigUtils.getPlayerTrackingRange(world));
     }
 
     @EventHandler

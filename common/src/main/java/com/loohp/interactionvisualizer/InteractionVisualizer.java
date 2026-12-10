@@ -42,6 +42,7 @@ import com.loohp.interactionvisualizer.placeholderAPI.Placeholders;
 import com.loohp.interactionvisualizer.updater.Updater;
 import com.loohp.interactionvisualizer.updater.Updater.UpdaterResponse;
 import com.loohp.interactionvisualizer.utils.MCVersion;
+import com.loohp.interactionvisualizer.utils.ServerConfigUtils;
 import com.loohp.platformscheduler.Scheduler;
 import com.loohp.yamlconfiguration.YamlConfiguration;
 import net.kyori.adventure.text.Component;
@@ -247,9 +248,11 @@ public class InteractionVisualizer extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        preferenceManager.close();
+        if (preferenceManager != null) {
+            preferenceManager.close();
+        }
 
-        if (!Bukkit.getOnlinePlayers().isEmpty()) {
+        if (!PacketManager.active.isEmpty() && !Bukkit.getOnlinePlayers().isEmpty()) {
             getServer().getConsoleSender().sendMessage(ChatColor.YELLOW + "[InteractionVisualizer] Plugin reload detected, attempting to despawn all visual entities. If anything went wrong, please restart! (Reloads are always not recommended)");
             int[] entityIdArray = PacketManager.active.keySet().stream().mapToInt(each -> each.getEntityId()).toArray();
             Object[] packets = NMS.getInstance().createEntityDestroyPacket(entityIdArray);
@@ -261,7 +264,9 @@ public class InteractionVisualizer extends JavaPlugin {
             }
         }
 
-        asyncExecutorManager.close();
+        if (asyncExecutorManager != null) {
+            asyncExecutorManager.close();
+        }
         getServer().getConsoleSender().sendMessage(ChatColor.RED + "[InteractionVisualizer] InteractionVisualizer has been disabled!");
     }
 
@@ -301,10 +306,8 @@ public class InteractionVisualizer extends JavaPlugin {
         updaterEnabled = getConfiguration().getBoolean("Options.Updater");
 
         playerTrackingRange.clear();
-        int defaultRange = getServer().spigot().getConfig().getInt("world-settings.default.entity-tracking-range.players", 64);
         for (World world : getServer().getWorlds()) {
-            int range = getServer().spigot().getConfig().getInt("world-settings." + world.getName() + ".entity-tracking-range.players", defaultRange);
-            playerTrackingRange.put(world, range);
+            playerTrackingRange.put(world, ServerConfigUtils.getPlayerTrackingRange(world));
         }
 
         allPacketsSync = getConfiguration().getBoolean("Settings.SendAllPacketsInSync");
