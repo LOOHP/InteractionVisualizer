@@ -30,7 +30,6 @@ import org.bukkit.entity.Player;
 
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.Set;
 import java.util.function.Predicate;
 
 public class PlayerLocationManager {
@@ -55,17 +54,12 @@ public class PlayerLocationManager {
             return false;
         }
 
-        Set<ChunkPosition> nearby = new HashSet<>();
-        for (int z = -InteractionVisualizer.tileEntityCheckingRange; z <= InteractionVisualizer.tileEntityCheckingRange; z++) {
-            for (int x = -InteractionVisualizer.tileEntityCheckingRange; x <= InteractionVisualizer.tileEntityCheckingRange; x++) {
-                nearby.add(new ChunkPosition(world, chunkX + x, chunkZ + z));
-            }
-        }
-
+        int range = InteractionVisualizer.tileEntityCheckingRange;
         for (Player player : world.getPlayers()) {
             Location playerLocation = player.getLocation();
-            ChunkPosition playerChunk = new ChunkPosition(world, playerLocation.getBlockX() >> 4, playerLocation.getBlockZ() >> 4);
-            if (nearby.contains(playerChunk)) {
+            int playerChunkX = playerLocation.getBlockX() >> 4;
+            int playerChunkZ = playerLocation.getBlockZ() >> 4;
+            if (Math.abs(playerChunkX - chunkX) <= range && Math.abs(playerChunkZ - chunkZ) <= range) {
                 return true;
             }
         }
