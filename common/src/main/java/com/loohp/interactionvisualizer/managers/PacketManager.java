@@ -228,7 +228,7 @@ public class PacketManager implements Listener {
                                     ItemFrame frame = (ItemFrame) entity;
                                     removeItemFrame(playerList, frame, false, true);
                                 }
-                            } else if (!playerActive && entry.getValue().contains(player) && isLoaded && sameWorld && inRange && (hasLineOfSight != null ? hasLineOfSight : (hasLineOfSight = LineOfSightUtils.hasLineOfSight(playerEyeLocation, entityCenter)))) {
+                            } else if (!playerActive && isLoaded && sameWorld && inRange && entry.getValue().contains(player) && (hasLineOfSight != null ? hasLineOfSight : (hasLineOfSight = LineOfSightUtils.hasLineOfSight(playerEyeLocation, entityCenter)))) {
                                 if (entity instanceof ArmorStand) {
                                     ArmorStand stand = (ArmorStand) entity;
                                     sendArmorStandSpawn(playerList, stand);
