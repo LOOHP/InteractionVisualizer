@@ -28,6 +28,7 @@ import com.loohp.interactionvisualizer.objectholders.EntryKey;
 import com.loohp.interactionvisualizer.updater.Updater;
 import com.loohp.interactionvisualizer.updater.Updater.UpdaterResponse;
 import com.loohp.interactionvisualizer.utils.ChatColorUtils;
+import com.loohp.interactionvisualizer.utils.ServerConfigUtils;
 import com.loohp.platformscheduler.Scheduler;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -253,7 +254,12 @@ public class Commands implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        sender.sendMessage(ChatColorUtils.translateAlternateColorCodes('&', Bukkit.spigot().getConfig().getString("messages.unknown-command")));
+        String unknownCommandMessage = ServerConfigUtils.getUnknownCommandMessage();
+        if (unknownCommandMessage == null) {
+            InteractionVisualizer.sendMessage(sender, Component.translatable("command.unknown.command").color(NamedTextColor.RED));
+        } else {
+            sender.sendMessage(ChatColorUtils.translateAlternateColorCodes('&', unknownCommandMessage));
+        }
         return true;
     }
 
