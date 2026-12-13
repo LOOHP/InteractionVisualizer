@@ -112,6 +112,14 @@ public abstract class VisualizerEntity implements IVisualizerEntity {
         return location.clone();
     }
 
+    /**
+     * Squared distance to the given location, without copying this entity's location.
+     * The given location must be in the same world.
+     */
+    public double distanceSquared(Location other) {
+        return location.distanceSquared(other);
+    }
+
     @Override
     public void setLocation(Location location) {
         this.location = location.clone();
