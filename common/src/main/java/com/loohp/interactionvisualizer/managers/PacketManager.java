@@ -190,6 +190,12 @@ public class PacketManager implements Listener {
         return material.isOccluding();
     }
 
+    private static Location getEntityCenter(VisualizerEntity entity) {
+        Location entityCenter = entity.getLocation();
+        entityCenter.setY(entityCenter.getY() + (entity instanceof Item ? (entity.getHeight() * 1.7) : (entity.getHeight() * 0.7)));
+        return entityCenter;
+    }
+
     public static void update() {
         if (!plugin.isEnabled()) {
             return;
@@ -211,13 +217,11 @@ public class PacketManager implements Listener {
 
                             boolean playerActive = activeList.contains(entity);
                             boolean sameWorld = entity.getWorld().equals(playerLocation.getWorld());
-                            boolean inRange = sameWorld && (entity.getLocation().distanceSquared(playerLocation) <= range);
+                            boolean inRange = sameWorld && (entity.distanceSquared(playerLocation) <= range);
                             Boolean hasLineOfSight = InteractionVisualizer.hideIfObstructed ? null : true;
                             boolean isLoaded = loaded.getOrDefault(entity, false);
-                            Location entityCenter = entity.getLocation();
-                            entityCenter.setY(entityCenter.getY() + (entity instanceof Item ? (entity.getHeight() * 1.7) : (entity.getHeight() * 0.7)));
 
-                            if (playerActive && (!sameWorld || !inRange || !(hasLineOfSight != null ? hasLineOfSight : (hasLineOfSight = LineOfSightUtils.hasLineOfSight(playerEyeLocation, entityCenter))))) {
+                            if (playerActive && (!sameWorld || !inRange || !(hasLineOfSight != null ? hasLineOfSight : (hasLineOfSight = LineOfSightUtils.hasLineOfSight(playerEyeLocation, getEntityCenter(entity)))))) {
                                 if (entity instanceof ArmorStand) {
                                     ArmorStand stand = (ArmorStand) entity;
                                     removeArmorStand(playerList, stand, false, true);
@@ -228,7 +232,7 @@ public class PacketManager implements Listener {
                                     ItemFrame frame = (ItemFrame) entity;
                                     removeItemFrame(playerList, frame, false, true);
                                 }
-                            } else if (!playerActive && entry.getValue().contains(player) && isLoaded && sameWorld && inRange && (hasLineOfSight != null ? hasLineOfSight : (hasLineOfSight = LineOfSightUtils.hasLineOfSight(playerEyeLocation, entityCenter)))) {
+                            } else if (!playerActive && isLoaded && sameWorld && inRange && entry.getValue().contains(player) && (hasLineOfSight != null ? hasLineOfSight : (hasLineOfSight = LineOfSightUtils.hasLineOfSight(playerEyeLocation, getEntityCenter(entity))))) {
                                 if (entity instanceof ArmorStand) {
                                     ArmorStand stand = (ArmorStand) entity;
                                     sendArmorStandSpawn(playerList, stand);

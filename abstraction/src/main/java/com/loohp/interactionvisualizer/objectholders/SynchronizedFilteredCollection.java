@@ -23,7 +23,6 @@ package com.loohp.interactionvisualizer.objectholders;
 import java.lang.reflect.Array;
 import java.util.Collection;
 import java.util.Iterator;
-import java.util.Objects;
 import java.util.Spliterator;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Predicate;
@@ -93,11 +92,19 @@ public class SynchronizedFilteredCollection<E> implements Collection<E> {
         }
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     public boolean contains(Object o) {
         try {
             lock.readLock().lock();
-            return backingCollection.stream().filter(predicate).anyMatch(each -> Objects.equals(each, o));
+            if (!backingCollection.contains(o)) {
+                return false;
+            }
+            try {
+                return predicate.test((E) o);
+            } catch (ClassCastException e) {
+                return false;
+            }
         } finally {
             lock.readLock().unlock();
         }
